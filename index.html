@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CFG Project — Virginia Monoarfa</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:       #faf8ff;
+  --bg2:      #ffffff;
+  --bg3:      #f3f0fb;
+  --bg4:      #ede9f8;
+  --line:     rgba(180,160,220,0.18);
+  --line2:    rgba(180,160,220,0.32);
+  --muted:    #b0a4cc;
+  --soft:     #8a7bb5;
+  --body:     #4a4060;
+  --bright:   #2a1f50;
+  --pink:     #e96fa0;
+  --pink_l:   #fce8f2;
+  --pink_d:   #c4507c;
+  --blue:     #5b9bd5;
+  --blue_l:   #e3f0fb;
+  --blue_d:   #3a72aa;
+  --yellow:   #f0b429;
+  --yellow_l: #fef6dc;
+  --yellow_d: #b07800;
+  --mono:     'JetBrains Mono', monospace;
+  --sans:     'DM Sans', sans-serif;
+  --r:        12px;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--body); font-family: var(--sans); min-height: 100vh; }
+
+.page { max-width: 860px; margin: 0 auto; padding: 0 24px 60px; }
+
+.header {
+  padding: 34px 0 26px; border-bottom: 1px solid var(--line2);
+  margin-bottom: 30px; display: flex;
+  align-items: center; justify-content: space-between;
+}
+.header-left { display: flex; align-items: center; gap: 14px; }
+.logo {
+  width: 46px; height: 46px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--pink), var(--blue));
+  display: flex; align-items: center; justify-content: center;
+}
+.logo-sq { width: 16px; height: 16px; border-radius: 4px; background: rgba(255,255,255,0.88); }
+.app-title { font-size: 20px; font-weight: 700; color: var(--bright); }
+.app-sub { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+.app-author {
+  font-size: 12px; font-weight: 600; color: var(--soft);
+  font-family: var(--mono); margin-top: 4px;
+  letter-spacing: .03em;
+}
+.app-author span { color: var(--pink_d); }
+
+.section { margin-bottom: 22px; }
+.section-title {
+  font-size: 10px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-title::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+.card {
+  background: var(--bg2); border: 1px solid var(--line2);
+  border-radius: var(--r); overflow: hidden;
+  box-shadow: 0 2px 18px rgba(150,120,200,0.07);
+}
+.card-head {
+  padding: 13px 18px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; font-weight: 700; color: var(--bright);
+}
+.cdot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.cd-p { background: var(--pink); }
+.cd-b { background: var(--blue); }
+.cd-y { background: var(--yellow); }
+.card-body { padding: 18px; }
+
+.cfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media(max-width:600px){ .cfg-grid { grid-template-columns: 1fr; } }
+.cfg-box {
+  background: var(--bg3); border: 1px solid var(--line);
+  border-radius: 10px; padding: 14px 16px;
+  font-family: var(--mono); font-size: 12.5px; line-height: 1.9;
+}
+.cfg-box h4 {
+  font-size: 10px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+}
+.r-nt  { color: var(--yellow_d); font-weight: 600; }
+.r-arr { color: var(--muted); margin: 0 5px; }
+.r-t   { color: var(--blue_d); }
+.r-alt { color: var(--muted); margin: 0 4px; font-size: 11px; }
+
+.rules-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.rules-list li {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: var(--bg2); border: 1px solid var(--line);
+  border-radius: 8px; padding: 10px 14px; font-size: 13px; line-height: 1.5;
+}
+.rule-num {
+  flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+}
+.rn1,.rn4 { background: var(--pink_l); color: var(--pink_d); }
+.rn2,.rn5 { background: var(--blue_l); color: var(--blue_d); }
+.rn3      { background: var(--yellow_l); color: var(--yellow_d); }
+.rule-text strong { color: var(--bright); }
+.rule-text code {
+  background: var(--bg4); border-radius: 4px; padding: 1px 6px;
+  font-family: var(--mono); font-size: 11.5px; color: var(--blue_d);
+}
+
+.sub-label {
+  font-size: 10px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted); margin: 14px 0 8px;
+}
+.input-wrap { display: flex; gap: 10px; align-items: flex-start; }
+.test-input {
+  flex: 1; background: var(--bg3); border: 1.5px solid var(--line2);
+  border-radius: 10px; padding: 12px 14px;
+  color: var(--bright); font-family: var(--mono); font-size: 15px;
+  outline: none; transition: border-color .2s;
+}
+.test-input:focus { border-color: var(--blue); }
+.test-input::placeholder { color: var(--muted); font-size: 13px; }
+.btn-parse {
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--pink), var(--blue));
+  color: white; border: none; border-radius: 10px;
+  padding: 12px 24px; font-family: var(--sans);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: all .18s; white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(91,155,213,0.22);
+}
+.btn-parse:hover { opacity: .88; transform: translateY(-1px); }
+.btn-parse:active { transform: translateY(0); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+.chip {
+  padding: 5px 13px; border-radius: 999px;
+  background: var(--bg3); border: 1px solid var(--line2);
+  font-size: 12px; font-family: var(--mono); color: var(--soft);
+  cursor: pointer; transition: all .15s; user-select: none;
+}
+.chip:hover { border-color: var(--blue); color: var(--blue_d); background: var(--blue_l); }
+.chip.inv { border-color: rgba(233,111,160,0.3); color: var(--pink); }
+.chip.inv:hover { border-color: var(--pink_d); background: var(--pink_l); color: var(--pink_d); }
+
+.result-area { margin-top: 18px; display: none; }
+.result-area.show { display: block; }
+.status-badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 10px 18px; border-radius: 10px;
+  font-family: var(--mono); font-size: 13px; font-weight: 600;
+  letter-spacing: .04em; margin-bottom: 18px;
+}
+.bv { background: var(--blue_l); border: 1px solid rgba(91,155,213,0.35); color: var(--blue_d); }
+.bi { background: var(--pink_l); border: 1px solid rgba(233,111,160,0.35); color: var(--pink_d); }
+.bdot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.bv .bdot { background: var(--blue); }
+.bi .bdot { background: var(--pink); }
+.result-msg {
+  font-size: 13px; color: var(--soft); line-height: 1.6;
+  background: var(--bg3); border-radius: 8px; border: 1px solid var(--line);
+  padding: 10px 14px; margin-bottom: 16px; font-family: var(--mono);
+}
+.result-msg.err { color: var(--pink_d); border-color: rgba(233,111,160,0.25); background: var(--pink_l); }
+
+.tok-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.tok {
+  display: inline-flex; flex-direction: column; align-items: center;
+  padding: 4px 10px; border-radius: 6px;
+  font-family: var(--mono); font-size: 13px; font-weight: 600;
+}
+.tok-type { font-size: 9px; opacity: .6; font-weight: 400; margin-top: 1px; text-transform: uppercase; }
+.tok-NUMBER  { background: var(--yellow_l); color: var(--yellow_d); border: 1px solid rgba(240,180,41,0.3); }
+.tok-SLASH   { background: var(--blue_l);   color: var(--blue_d);   border: 1px solid rgba(91,155,213,0.3); }
+.tok-DASH    { background: var(--blue_l);   color: var(--blue_d);   border: 1px solid rgba(91,155,213,0.3); }
+.tok-COLON   { background: var(--pink_l);   color: var(--pink_d);   border: 1px solid rgba(233,111,160,0.3); }
+.tok-SPACE   { background: var(--bg4); color: var(--muted); border: 1px solid var(--line); }
+.tok-UNKNOWN { background: #fff0f0; color: #c0392b; border: 1px solid rgba(192,57,43,0.2); }
+
+.deriv-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+.deriv-table thead th {
+  text-align: left; padding: 8px 12px; font-size: 10px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); border-bottom: 1px solid var(--line2);
+}
+.deriv-table tbody tr { border-bottom: 1px solid var(--line); }
+.deriv-table tbody tr:hover { background: var(--bg3); }
+.deriv-table td { padding: 7px 12px; vertical-align: top; }
+.td-step { color: var(--muted); width: 36px; }
+.td-rule { color: var(--yellow_d); }
+.td-form { color: var(--blue_d); word-break: break-all; }
+.scroll-box {
+  background: var(--bg3); border: 1px solid var(--line);
+  border-radius: 8px; max-height: 200px; overflow-y: auto;
+}
+.scroll-box::-webkit-scrollbar { width: 4px; }
+.scroll-box::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 4px; }
+.tree-wrap {
+  background: var(--bg3); border: 1px solid var(--line);
+  border-radius: 8px; overflow-x: auto; padding: 10px; min-height: 80px;
+}
+.tree-wrap svg { display: block; }
+.tabs { display: flex; border-bottom: 1px solid var(--line2); margin-bottom: 16px; }
+.tab {
+  padding: 8px 16px; font-size: 12px; font-weight: 600;
+  color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all .15s; user-select: none;
+}
+.tab.active { color: var(--blue_d); border-bottom-color: var(--blue); }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+.fade { animation: fadeUp .3s ease forwards; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="header">
+    <div class="header-left">
+      <div class="logo"><div class="logo-sq"></div></div>
+      <div>
+        <div class="app-title">Compiler Illustrator</div>
+        <div class="app-sub">CFG · Date &amp; Time · Parser · Parse Tree</div>
+        <div class="app-author">By: <span>Monoarfa, Virginia</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="section">
+    <div class="section-title">Step 1 — Language Definition &amp; CFG</div>
+    <div class="card">
+      <div class="card-head"><div class="cdot cd-b"></div>Context-Free Grammar — Date &amp; Time</div>
+      <div class="card-body">
+        <div class="cfg-grid">
+          <div class="cfg-box">
+            <h4>Production Rules</h4>
+            <div><span class="r-nt">datetime</span><span class="r-arr">&#x2192;</span><span class="r-t">date</span></div>
+            <div style="padding-left:74px"><span class="r-alt">|</span> <span class="r-t">time</span></div>
+            <div style="padding-left:74px"><span class="r-alt">|</span> <span class="r-t">date</span> <span style="color:var(--muted)">SPACE</span> <span class="r-t">time</span></div>
+            <br>
+            <div><span class="r-nt">date</span><span class="r-arr">&#x2192;</span><span class="r-t">day</span> <span style="color:var(--pink)">SEP</span> <span class="r-t">month</span> <span style="color:var(--pink)">SEP</span> <span class="r-t">year</span></div>
+            <br>
+            <div><span class="r-nt">time</span><span class="r-arr">&#x2192;</span><span class="r-t">hour</span> <span style="color:var(--pink)">:</span> <span class="r-t">minute</span></div>
+            <div style="padding-left:48px"><span class="r-alt">|</span> <span class="r-t">hour</span> <span style="color:var(--pink)">:</span> <span class="r-t">minute</span> <span style="color:var(--pink)">:</span> <span class="r-t">second</span></div>
+            <br>
+            <div><span class="r-nt">day</span><span class="r-arr">&#x2192;</span><span class="r-t">DD</span> <span class="r-alt">/* 01–31 */</span></div>
+            <div><span class="r-nt">month</span><span class="r-arr">&#x2192;</span><span class="r-t">MM</span> <span class="r-alt">/* 01–12 */</span></div>
+            <div><span class="r-nt">year</span><span class="r-arr">&#x2192;</span><span class="r-t">YYYY</span> <span class="r-alt">/* 1900–2099 */</span></div>
+            <div><span class="r-nt">hour</span><span class="r-arr">&#x2192;</span><span class="r-t">HH</span> <span class="r-alt">/* 00–23 */</span></div>
+            <div><span class="r-nt">minute</span><span class="r-arr">&#x2192;</span><span class="r-t">mm</span> <span class="r-alt">/* 00–59 */</span></div>
+            <div><span class="r-nt">second</span><span class="r-arr">&#x2192;</span><span class="r-t">ss</span> <span class="r-alt">/* 00–59 */</span></div>
+            <br>
+            <div><span class="r-nt">SEP</span><span class="r-arr">&#x2192;</span><span class="r-alt">'/'</span> <span class="r-alt">|</span> <span class="r-alt">'-'</span></div>
+          </div>
+          <div class="cfg-box">
+            <h4>5 Validity Rules</h4>
+            <ul class="rules-list" style="font-family: var(--sans);">
+              <li><div class="rule-num rn1">1</div><div class="rule-text"><strong>Format pattern</strong> must be one of:<br><code>DD/MM/YYYY</code> · <code>HH:MM</code> · <code>HH:MM:SS</code><br><code>DD/MM/YYYY HH:MM</code> · <code>DD/MM/YYYY HH:MM:SS</code></div></li>
+              <li><div class="rule-num rn2">2</div><div class="rule-text"><strong>Day</strong> must be exactly <code>2 digits</code>, range <code>01–31</code></div></li>
+              <li><div class="rule-num rn3">3</div><div class="rule-text"><strong>Month</strong> must be exactly <code>2 digits</code>, range <code>01–12</code></div></li>
+              <li><div class="rule-num rn4">4</div><div class="rule-text"><strong>Year</strong> must be exactly <code>4 digits</code>, range <code>1900–2099</code></div></li>
+              <li><div class="rule-num rn5">5</div><div class="rule-text"><strong>Hour</strong> <code>00–23</code> · <strong>Minute &amp; Second</strong> <code>00–59</code> · each exactly <code>2 digits</code></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Step 2 — Test Input</div>
+    <div class="card">
+      <div class="card-head"><div class="cdot cd-p"></div>Enter String &amp; Test Grammar</div>
+      <div class="card-body">
+        <div class="sub-label">Sample inputs (click to use)</div>
+        <div class="chips">
+          <span class="chip" onclick="setInput('25/12/2024')">25/12/2024</span>
+          <span class="chip" onclick="setInput('01-06-2023')">01-06-2023</span>
+          <span class="chip" onclick="setInput('14:30')">14:30</span>
+          <span class="chip" onclick="setInput('09:05:47')">09:05:47</span>
+          <span class="chip" onclick="setInput('31/12/2099 23:59:59')">31/12/2099 23:59:59</span>
+          <span class="chip" onclick="setInput('07-07-1990 07:07')">07-07-1990 07:07</span>
+          <span class="chip inv" onclick="setInput('32/01/2024')">32/01/2024 ✗</span>
+          <span class="chip inv" onclick="setInput('25/13/2024')">25/13/2024 ✗</span>
+          <span class="chip inv" onclick="setInput('5/1/2024')">5/1/2024 ✗</span>
+          <span class="chip inv" onclick="setInput('25/12/1899')">25/12/1899 ✗</span>
+          <span class="chip inv" onclick="setInput('25/12/2024 25:00')">25/12/2024 25:00 ✗</span>
+          <span class="chip inv" onclick="setInput('25-12/2024')">25-12/2024 ✗</span>
+        </div>
+        <div class="input-wrap">
+          <input type="text" class="test-input" id="inputField"
+            placeholder="Type or select a sample above...  (e.g. 25/12/2024 or 14:30)"
+            onkeydown="if(event.key==='Enter') doParse()">
+          <button class="btn-parse" onclick="doParse()">Parse</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Step 3 &amp; 4 — Parsing Results &amp; Parse Tree</div>
+    <div class="card">
+      <div class="card-head">
+        <div class="cdot cd-y"></div>
+        Results
+        <span id="badgeInline" style="margin-left:auto;font-size:11px;font-family:var(--mono);padding:3px 10px;border-radius:999px;display:none;"></span>
+      </div>
+      <div class="card-body">
+        <div id="placeholder" style="text-align:center;padding:28px 0;color:var(--muted);font-size:13px;font-family:var(--mono);">
+          — No input tested yet —
+        </div>
+        <div class="result-area" id="resultArea">
+          <div id="statusBadge"></div>
+          <div id="statusMsg" class="result-msg"></div>
+          <div class="tabs">
+            <div class="tab active" id="tab-tokens" onclick="switchTab('tokens')">Token Stream</div>
+            <div class="tab"        id="tab-deriv"  onclick="switchTab('deriv')">Derivation</div>
+            <div class="tab"        id="tab-tree"   onclick="switchTab('tree')">Parse Tree</div>
+          </div>
+          <div class="tab-pane active" id="pane-tokens">
+            <div class="sub-label">Tokens from Lexer</div>
+            <div id="tokRow" class="tok-row"></div>
+          </div>
+          <div class="tab-pane" id="pane-deriv">
+            <div class="sub-label">Derivation Steps (Leftmost)</div>
+            <div class="scroll-box">
+              <table class="deriv-table">
+                <thead><tr><th>#</th><th>Rule</th><th>Sentential Form</th></tr></thead>
+                <tbody id="derivBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="tab-pane" id="pane-tree">
+            <div class="sub-label">Parse Tree</div>
+            <div class="tree-wrap" id="treeWrap">
+              <div style="color:var(--muted);font-size:12px;font-family:var(--mono);padding:8px;">Parse tree is only available for valid inputs.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function lexer(text) {
+  const tokens = [], re = /(\d+)|(\/)|(-)|(:)|( )|(.)/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    let kind = 'UNKNOWN', value = m[0];
+    if      (m[1]!==undefined) kind='NUMBER';
+    else if (m[2]!==undefined) kind='SLASH';
+    else if (m[3]!==undefined) kind='DASH';
+    else if (m[4]!==undefined) kind='COLON';
+    else if (m[5]!==undefined) kind='SPACE';
+    tokens.push({type:kind, value, pos:m.index});
+  }
+  return tokens;
+}
+
+class ParseError extends Error {
+  constructor(msg,pos,rule){super(msg);this.pos=pos;this.rule=rule;}
+}
+class Parser {
+  constructor(tokens){this.tokens=tokens;this.pos=0;this.steps=[];this._id=0;}
+  _n(label,terminal=false,value=''){return{id:++this._id,label,value,terminal,children:[]};}
+  _peek(){return this.pos<this.tokens.length?this.tokens[this.pos]:null;}
+  _consume(eT,eV){
+    const t=this._peek();
+    if(!t)throw new ParseError('Unexpected end of input',this.pos);
+    if(eT&&t.type!==eT)throw new ParseError(`Expected ${eT} but got '${t.value}'`,t.pos,eT);
+    if(eV&&t.value!==eV)throw new ParseError(`Expected '${eV}' but got '${t.value}'`,t.pos,eV);
+    this.pos++;return t;
+  }
+  _s(rule,form){this.steps.push({rule,form});}
+  _r(){return this.tokens.slice(this.pos).map(t=>t.value).join('');}
+  parseDatetime(){
+    const node=this._n('datetime');
+    this._s('datetime → date SPACE time | date | time',this._r()||'ε');
+    const hasSep=this.tokens.some(t=>t.type==='SLASH'||t.type==='DASH');
+    const hasColon=this.tokens.some(t=>t.type==='COLON');
+    const hasSpace=this.tokens.some(t=>t.type==='SPACE');
+    if(hasSep&&hasSpace&&hasColon){
+      node.children.push(this.parseDate());
+      this._consume('SPACE');
+      node.children.push(this._n('SPACE',true,' '));
+      this._s('datetime → date SPACE time',"date ' ' time");
+      node.children.push(this.parseTime());
+    } else if(hasSep&&!hasColon){
+      node.children.push(this.parseDate());
+      this._s('datetime → date','date');
+    } else if(hasColon&&!hasSep){
+      node.children.push(this.parseTime());
+      this._s('datetime → time','time');
+    } else {
+      throw new ParseError('[Rule 1] Cannot determine whether input is a date or time.',this.pos);
+    }
+    if(this.pos<this.tokens.length){
+      const lo=this.tokens.slice(this.pos).map(t=>t.value).join('');
+      throw new ParseError(`Unrecognized characters after parsing completed: '${lo}'`,this.pos);
+    }
+    return node;
+  }
+  parseDate(){
+    const node=this._n('date');
+    this._s('date → day SEP month SEP year',this._r());
+    node.children.push(this.parseDay());
+    const s1=this._peek();
+    if(!s1||(s1.type!=='SLASH'&&s1.type!=='DASH'))throw new ParseError("Separator '/' or '-' required after day",this.pos);
+    const sv=s1.value; this._consume(); node.children.push(this._n('SEP',true,sv));
+    this._s(`SEP → '${sv}'`,sv);
+    node.children.push(this.parseMonth());
+    const s2=this._peek();
+    if(!s2||(s2.type!=='SLASH'&&s2.type!=='DASH'))throw new ParseError("Separator '/' or '-' required after month",this.pos);
+    if(s2.value!==sv)throw new ParseError(`Inconsistent separator: started with '${sv}' but got '${s2.value}'`,this.pos);
+    this._consume(); node.children.push(this._n('SEP',true,s2.value));
+    this._s(`SEP → '${s2.value}'`,s2.value);
+    node.children.push(this.parseYear());
+    return node;
+  }
+  parseTime(){
+    const node=this._n('time');
+    this._s('time → hour COLON minute [COLON second]',this._r());
+    node.children.push(this.parseHour());
+    if(!this._peek()||this._peek().type!=='COLON')throw new ParseError("':' required after hour",this.pos);
+    this._consume('COLON'); node.children.push(this._n('COLON',true,':'));
+    this._s("COLON → ':'",':');
+    node.children.push(this.parseMinute());
+    if(this._peek()&&this._peek().type==='COLON'){
+      this._consume('COLON'); node.children.push(this._n('COLON',true,':'));
+      this._s("COLON → ':'",':');
+      node.children.push(this.parseSecond());
+      this._s('time → hour COLON minute COLON second','✓');
+    } else { this._s('time → hour COLON minute','✓'); }
+    return node;
+  }
+  _2d(label,lo,hi){
+    const SY={day:'2',month:'3',hour:'5',minute:'5',second:'5'};
+    const tok=this._peek();
+    if(!tok||tok.type!=='NUMBER')throw new ParseError(`Number required for ${label}`,this.pos);
+    const val=tok.value;
+    if(val.length!==2)throw new ParseError(`[Rule ${SY[label]||'5'}] ${label} must be exactly 2 digits (use: ${val.length===1?'0'+val:val})`,tok.pos);
+    const num=parseInt(val,10);
+    if(num<lo||num>hi)throw new ParseError(`[Rule ${SY[label]||'5'}] ${label} '${val}' out of range (${String(lo).padStart(2,'0')}–${String(hi).padStart(2,'0')})`,tok.pos);
+    this._consume('NUMBER'); this._s(`${label} → '${val}'`,val);
+    const node=this._n(label); node.children.push(this._n(val,true,val)); return node;
+  }
+  parseDay()    {return this._2d('day',1,31);}
+  parseMonth()  {return this._2d('month',1,12);}
+  parseHour()   {return this._2d('hour',0,23);}
+  parseMinute() {return this._2d('minute',0,59);}
+  parseSecond() {return this._2d('second',0,59);}
+  parseYear(){
+    const tok=this._peek();
+    if(!tok||tok.type!=='NUMBER')throw new ParseError('Number required for year',this.pos);
+    const val=tok.value;
+    if(val.length!==4)throw new ParseError(`[Rule 4] year '${val}' must be exactly 4 digits (e.g. 2024)`,tok.pos);
+    const num=parseInt(val,10);
+    if(num<1900||num>2099)throw new ParseError(`[Rule 4] year '${val}' out of range (1900–2099)`,tok.pos);
+    this._consume('NUMBER'); this._s(`year → '${val}'`,val);
+    const node=this._n('year'); node.children.push(this._n(val,true,val)); return node;
+  }
+}
+
+function runCompiler(inputText){
+  const result={input:inputText,tokens:[],steps:[],tree:null,valid:false,message:'',error_pos:null};
+  result.tokens=lexer(inputText);
+  const s=inputText.trim();
+  const PATS=[
+    /^\d{2}[\/\-]\d{2}[\/\-]\d{4}$/,/^\d{2}:\d{2}$/,/^\d{2}:\d{2}:\d{2}$/,
+    /^\d{2}[\/\-]\d{2}[\/\-]\d{4} \d{2}:\d{2}$/,
+    /^\d{2}[\/\-]\d{2}[\/\-]\d{4} \d{2}:\d{2}:\d{2}$/,
+  ];
+  if(!PATS.some(p=>p.test(s))){
+    result.message='[Rule 1] Unrecognized format. Use: DD/MM/YYYY, HH:MM, HH:MM:SS, or combined DD/MM/YYYY HH:MM[:SS]';
+    return result;
+  }
+  const parser=new Parser(result.tokens);
+  try{
+    result.tree=parser.parseDatetime(); result.valid=true; result.steps=parser.steps;
+    result.message='Input is VALID — satisfies all 5 CFG Date & Time rules.';
+  }catch(e){result.valid=false;result.message=e.message;result.error_pos=e.pos;result.steps=parser.steps;}
+  return result;
+}
+
+function setInput(v){document.getElementById('inputField').value=v;}
+function switchTab(name){
+  ['tokens','deriv','tree'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('active',t===name);
+    document.getElementById('pane-'+t).classList.toggle('active',t===name);
+  });
+}
+function escH(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function doParse(){
+  const val=document.getElementById('inputField').value.trim();
+  if(!val)return;
+  renderResult(runCompiler(val));
+}
+
+function renderResult(data){
+  document.getElementById('placeholder').style.display='none';
+  const area=document.getElementById('resultArea');
+  area.classList.add('show','fade');
+  const bi=document.getElementById('badgeInline');
+  bi.style.display='inline-block';
+  if(data.valid){
+    bi.style.cssText='display:inline-block;background:#e3f0fb;color:#3a72aa;border:1px solid rgba(91,155,213,0.35);margin-left:auto;font-size:11px;font-family:var(--mono);padding:3px 10px;border-radius:999px;';
+    bi.textContent='VALID';
+  } else {
+    bi.style.cssText='display:inline-block;background:#fce8f2;color:#c4507c;border:1px solid rgba(233,111,160,0.35);margin-left:auto;font-size:11px;font-family:var(--mono);padding:3px 10px;border-radius:999px;';
+    bi.textContent='INVALID';
+  }
+  document.getElementById('statusBadge').innerHTML=data.valid
+    ?`<div class="status-badge bv"><div class="bdot"></div>VALID — Input accepted by grammar</div>`
+    :`<div class="status-badge bi"><div class="bdot"></div>INVALID — Input rejected</div>`;
+  const sm=document.getElementById('statusMsg');
+  sm.textContent=data.message;
+  sm.className='result-msg'+(data.valid?'':' err');
+  document.getElementById('tokRow').innerHTML=(data.tokens||[]).map(t=>{
+    const d=t.type==='SPACE'?'·':escH(t.value);
+    const l=t.type==='SPACE'?'SPACE':escH(t.value);
+    return`<span class="tok tok-${t.type}"><span class="tok-val">${d}</span><span class="tok-type">${l}</span></span>`;
+  }).join('');
+  document.getElementById('derivBody').innerHTML=(data.steps||[]).map((s,i)=>
+    `<tr><td class="td-step">${i+1}</td><td class="td-rule">${escH(s.rule)}</td><td class="td-form">${escH(s.form)}</td></tr>`
+  ).join('');
+  const tw=document.getElementById('treeWrap');
+  if(data.valid&&data.tree){tw.innerHTML='';tw.appendChild(buildTreeSVG(data.tree));}
+  else{tw.innerHTML='<div style="color:var(--muted);font-size:12px;font-family:var(--mono);padding:8px;">Parse tree is only available for valid inputs.</div>';}
+  switchTab('tokens');
+}
+
+function buildTreeSVG(root){
+  const nodes=[],edges=[];let maxDepth=0;
+  function collect(node,depth,parentIdx){
+    const idx=nodes.length;
+    nodes.push({...node,depth,x:0,y:0,parentIdx});
+    if(parentIdx!==null)edges.push([parentIdx,idx]);
+    if(node.children&&node.children.length)for(const ch of node.children)collect(ch,depth+1,idx);
+    if(depth>maxDepth)maxDepth=depth;
+  }
+  collect(root,0,null);
+  const LEAF_W=56,LEVEL_H=60,PAD_X=28,PAD_Y=30;
+  let leafIdx=0;
+  function assignX(ni){
+    const ch=edges.filter(([p])=>p===ni).map(([,c])=>c);
+    if(!ch.length){nodes[ni].x=leafIdx*LEAF_W+PAD_X;leafIdx++;}
+    else for(const ci of ch)assignX(ci);
+  }
+  assignX(0);
+  function propX(ni){
+    const ch=edges.filter(([p])=>p===ni).map(([,c])=>c);
+    if(ch.length){for(const ci of ch)propX(ci);const xs=ch.map(ci=>nodes[ci].x);nodes[ni].x=(Math.min(...xs)+Math.max(...xs))/2;}
+  }
+  propX(0);
+  for(const n of nodes)n.y=n.depth*LEVEL_H+PAD_Y;
+  const svgW=Math.max(400,leafIdx*LEAF_W+PAD_X*2);
+  const svgH=(maxDepth+1)*LEVEL_H+PAD_Y*2;
+  const NS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('width',svgW);svg.setAttribute('height',svgH);
+  svg.setAttribute('viewBox',`0 0 ${svgW} ${svgH}`);
+  for(const [pi,ci]of edges){
+    const p=nodes[pi],c=nodes[ci];
+    const line=document.createElementNS(NS,'line');
+    line.setAttribute('x1',p.x);line.setAttribute('y1',p.y+14);
+    line.setAttribute('x2',c.x);line.setAttribute('y2',c.y-14);
+    line.setAttribute('stroke','rgba(180,160,220,0.4)');line.setAttribute('stroke-width','1.5');
+    svg.appendChild(line);
+  }
+  for(const n of nodes){
+    const g=document.createElementNS(NS,'g');
+    const label=n.label||n.value||'';
+    const lw=Math.max(42,label.length*8+20);
+    const fill=n.terminal?'#e3f0fb':'#f3f0fb';
+    const stroke=n.terminal?'rgba(91,155,213,0.5)':'rgba(180,160,220,0.5)';
+    const tc=n.terminal?'#3a72aa':'#6b5ba0';
+    const rx=document.createElementNS(NS,'rect');
+    rx.setAttribute('x',n.x-lw/2);rx.setAttribute('y',n.y-14);
+    rx.setAttribute('width',lw);rx.setAttribute('height',28);rx.setAttribute('rx','6');
+    rx.setAttribute('fill',fill);rx.setAttribute('stroke',stroke);rx.setAttribute('stroke-width','1');
+    g.appendChild(rx);
+    const tx=document.createElementNS(NS,'text');
+    tx.setAttribute('x',n.x);tx.setAttribute('y',n.y+5);
+    tx.setAttribute('text-anchor','middle');tx.setAttribute('fill',tc);
+    tx.setAttribute('font-family','JetBrains Mono, monospace');
+    tx.setAttribute('font-size','12');tx.setAttribute('font-weight',n.terminal?'700':'500');
+    tx.textContent=label;g.appendChild(tx);svg.appendChild(g);
+  }
+  return svg;
+}
+</script>
+</body>
+</html>
